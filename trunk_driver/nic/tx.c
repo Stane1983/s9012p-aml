@@ -1478,6 +1478,12 @@ wf_bool wf_xmit_extbuf_delete(tx_info_st *tx_info, struct xmit_buf *pxmitbuf)
     return wf_true;
 }
 
+/* tx completion callback for wf_io_write_data() */
+static int wf_xmit_extbuf_delete_cb(void *tx_info, void *param)
+{
+    return wf_xmit_extbuf_delete((tx_info_st *)tx_info, (struct xmit_buf *)param);
+}
+
 struct xmit_frame *wf_xmit_frame_new(tx_info_st *tx_info)
 {
 
@@ -1834,7 +1840,7 @@ int wf_nic_beacon_xmit(nic_info_st *nic_info, struct xmit_buf *pxmitbuf, wf_u16 
     pxmitbuf->qsel     = QSLT_BEACON;
 
     // xmit the frame
-    wf_io_write_data(nic_info, 1, (char *)pbuf, len, wf_quary_addr(QSLT_BEACON), (int (*)(void *, void *))wf_xmit_extbuf_delete, tx_info, pxmitbuf);
+    wf_io_write_data(nic_info, 1, (char *)pbuf, len, wf_quary_addr(QSLT_BEACON), wf_xmit_extbuf_delete_cb, tx_info, pxmitbuf);
 
     return 0;
 }
@@ -2083,7 +2089,7 @@ int wf_nic_mgmt_frame_xmit (nic_info_st *nic_info, wdn_net_info_st *wdn,
 
     // xmit the frame
 
-    wf_io_write_data(nic_info, 1, (char *)pbuf, len, wf_quary_addr(QSLT_MGNT), (int (*)(void *, void *))wf_xmit_extbuf_delete, tx_info, pxmitbuf);
+    wf_io_write_data(nic_info, 1, (char *)pbuf, len, wf_quary_addr(QSLT_MGNT), wf_xmit_extbuf_delete_cb, tx_info, pxmitbuf);
     tx_info->tx_mgnt_pkts += 1;
     return 0;
 }
@@ -2327,7 +2333,7 @@ int wf_nic_mgmt_frame_xmit_with_ack(nic_info_st *nic_info, wdn_net_info_st *wdn,
                            1,
                            (char *)pbuf, len,
                            wf_quary_addr(QSLT_MGNT),
-                           (int (*)(void *, void *))wf_xmit_extbuf_delete,
+                           wf_xmit_extbuf_delete_cb,
                            tx_info,
                            pxmitbuf);
     if (ret == 0)
