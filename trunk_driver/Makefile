@@ -202,6 +202,14 @@ ifeq ($(CONFIG_DBG_MEM), y)
 EXTRA_CFLAGS += -DMEMDBG_ENABLE
 endif
 
+# Detect vendor kernels (e.g. Android GKI 5.15) with the cfg80211 MLO API
+# from 6.1 backported, the kernel version alone is not enough for those.
+ifneq ($(KERNELRELEASE),)
+ifeq ($(shell grep -qs "int link_id, u8 key_index" $(srctree)/include/net/cfg80211.h && echo y),y)
+EXTRA_CFLAGS += -DWF_CFG80211_MLO_API
+endif
+endif
+
 EXTRA_LDFLAGS += --strip-debug
 
 EXTRA_CFLAGS += -Wno-implicit-fallthrough

@@ -27,6 +27,19 @@
 #include "android/android_priv_cmd.h"
 #endif
 
+/*
+ * Some vendor kernels, e.g. the Android GKI 5.15 kernels used on Amlogic
+ * SoCs, backport the cfg80211 MLO API from 6.1 (link_id arguments to the
+ * key and stop_ap callbacks, wdev->links[]). WF_CFG80211_MLO_API is set by
+ * the Makefile when such an API is detected in the kernel headers.
+ */
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)) || defined(WF_CFG80211_MLO_API)
+#define WF_CFG80211_KEY_LINK_ID
+#endif
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 19, 2)) || defined(WF_CFG80211_MLO_API)
+#define WF_CFG80211_WDEV_LINKS
+#endif
+
 #ifdef CONFIG_IOCTL_CFG80211
 
 #define CFG80211_DBG(fmt, ...)      LOG_D("[%s:%d]"fmt, __func__, __LINE__, ##__VA_ARGS__)
@@ -933,7 +946,7 @@ static inline void set_wiphy_pirv (struct wiphy *pwiphy, void *priv)
 }
 
 static int _add_key_cb(struct wiphy *wiphy, struct net_device *ndev,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+#ifdef WF_CFG80211_KEY_LINK_ID
 	int link_id ,
 #endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
@@ -1047,7 +1060,7 @@ exit :
 }
 
 static int _get_key_cb(struct wiphy *wiphy, struct net_device *ndev,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+#ifdef WF_CFG80211_KEY_LINK_ID
 	int link_id ,
 #endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
@@ -1073,7 +1086,7 @@ static int _get_key_cb(struct wiphy *wiphy, struct net_device *ndev,
 
 
 static int _del_key_cb(struct wiphy *wiphy, struct net_device *ndev,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+#ifdef WF_CFG80211_KEY_LINK_ID
 	int link_id ,
 #endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)) || defined(COMPAT_KERNEL_RELEASE)
@@ -1100,7 +1113,7 @@ static int _del_key_cb(struct wiphy *wiphy, struct net_device *ndev,
 
 static int _set_default_key_cb(struct wiphy *wiphy,
                                struct net_device *ndev,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0))
+#ifdef WF_CFG80211_KEY_LINK_ID
 	int link_id,
 #endif
 	wf_u8 key_index
@@ -3714,7 +3727,7 @@ static int cfg80211_change_beacon(struct wiphy *wiphy,
     return ret;
 }
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 19, 2))
+#ifdef WF_CFG80211_WDEV_LINKS
 static int cfg80211_stop_ap(struct wiphy *wiphy, struct net_device *ndev,
 		unsigned int link_id)
 #else
@@ -4270,7 +4283,7 @@ void wf_cfg80211_widev_unreg (nic_info_st *pnic_info)
     pndev = pnic_info->ndev;
 
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 2, 0))
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 19, 2))
+#ifdef WF_CFG80211_WDEV_LINKS
     if (pwidev->links[0].client.current_bss)
 #else
     if (pwidev->current_bss)
