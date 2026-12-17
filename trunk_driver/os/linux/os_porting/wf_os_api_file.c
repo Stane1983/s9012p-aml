@@ -15,120 +15,113 @@
  *
  */
 /* include */
+#include <linux/firmware.h>
 #include "wf_os_api.h"
 
-/* macro */
+/*
+ * Files (firmware image, wifi.cfg) are loaded through the kernel firmware
+ * loader instead of opening them with filp_open()/kernel_read(). Those are
+ * not available to drivers on Android GKI kernels, where they are exported
+ * in the VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver
+ * namespace only.
+ *
+ * Paths are relative to the firmware search path (/lib/firmware). For
+ * compatibility with the old absolute path module parameters, a leading
+ * /lib/firmware/ or /usr/lib/firmware/ is stripped.
+ */
+struct wf_os_file
+{
+    const struct firmware *fw;
+};
 
-/* type */
+static const char *wf_os_api_file_fw_name(const char *path)
+{
+    static const char * const prefixes[] =
+    {
+        "/lib/firmware/",
+        "/usr/lib/firmware/",
+    };
+    size_t len;
+    int i;
 
-/* function declaration */
+    for (i = 0; i < ARRAY_SIZE(prefixes); i++)
+    {
+        len = strlen(prefixes[i]);
+        if (!strncmp(path, prefixes[i], len))
+        {
+            return path + len;
+        }
+    }
+
+    return path;
+}
 
 wf_file *wf_os_api_file_open (const char *path)
 {
-    wf_file *filp = NULL;
-    int err = 0;
+    wf_file *file;
+    const char *name;
+    int err;
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 0)
-    filp = filp_open(path, O_RDONLY, 0);
-    if (IS_ERR(filp))
+    if (path == NULL || path[0] == '\0')
     {
-        err = PTR_ERR(filp);
         return NULL;
     }
+
+    name = wf_os_api_file_fw_name(path);
+    if (name[0] == '/')
+    {
+        pr_err("%s: %s is not in the firmware directory\n", __func__, path);
+        return NULL;
+    }
+
+    file = kzalloc(sizeof(*file), GFP_KERNEL);
+    if (file == NULL)
+    {
+        return NULL;
+    }
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 14, 0)
+    err = request_firmware_direct(&file->fw, name, NULL);
 #else
-    mm_segment_t oldfs;
-
-    oldfs = get_fs();
-    set_fs(get_ds());
-    filp = filp_open(path, O_RDONLY, 0);
-    set_fs(oldfs);
-    if (IS_ERR(filp))
+    err = request_firmware(&file->fw, name, NULL);
+#endif
+    if (err)
     {
-        err = PTR_ERR(filp);
+        kfree(file);
         return NULL;
     }
-#endif
 
-    return filp;
+    return file;
 }
 
 int wf_os_api_file_read (wf_file *file, loff_t offset,
                          unsigned char *data, unsigned int size)
 {
-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0)
-    mm_segment_t oldfs;
-#endif
-    int ret;
+    size_t len;
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 114)
-    ret = kernel_read(file, data, size, &offset);
-#else
-    oldfs = get_fs();
-    set_fs(get_ds());
+    if (file == NULL || offset < 0 || offset >= file->fw->size)
+    {
+        return 0;
+    }
 
-    ret = vfs_read(file, data, size, &offset);
+    len = min_t(size_t, size, file->fw->size - offset);
+    memcpy(data, file->fw->data + offset, len);
 
-    set_fs(oldfs);
-#endif
-    return ret;
+    return len;
 }
-
-// int wf_os_api_file_readline (wf_file *file, loff_t *offset,
-//                          unsigned char *data, unsigned int size)
-// {
-// #if LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 0)
-//     mm_segment_t oldfs;
-// #endif
-//     int ret;
-//     int num_read;
-//     unsigned char *eol;
-
-// #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 114)
-//     num_read = kernel_read(file, data, size, offset);
-//     if(num_read <= 0) {
-//         return 0;
-//     }
-//     eol = strstr(data, "\r\n");
-//     if (eol != NULL) {
-//         *eol++ = '\0';
-//         *eol++ = '\0';
-//         ret = (size_t)(eol - data);
-//         *offset -= (num_read - ret);
-//     } else {
-//         return -1;
-//     }
-// #else
-//     oldfs = get_fs();
-//     set_fs(get_ds());
-
-//     num_read = vfs_read(file, data, size, offset);
-//     if(num_read <= 0) {
-//         set_fs(oldfs);
-//         return 0;
-//     }
-//     eol = strstr(data, "\r\n");
-//     if (eol != NULL) {
-//         *eol++ = '\0';
-//         *eol++ = '\0';
-//         ret = (size_t)(eol - data);
-//         *offset -= (num_read - ret);
-//     } else {
-//         return -1;
-//     }
-
-//     set_fs(oldfs);
-// #endif
-//     return ret;
-// }
 
 size_t wf_os_api_file_size (wf_file *file)
 {
-    return vfs_llseek(file, 0L, SEEK_END);
+    return file ? file->fw->size : 0;
 }
 
-
-wf_inline void wf_os_api_file_close (wf_file *file)
+void wf_os_api_file_close (wf_file *file)
 {
-    filp_close(file, NULL);
-}
+    if (file == NULL)
+    {
+        return;
+    }
 
+    release_firmware(file->fw);
+    kfree(file);
+}

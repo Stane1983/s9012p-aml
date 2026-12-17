@@ -72,6 +72,6 @@ typedef struct
 typedef struct mutex            wf_lock_mutex;
 typedef struct semaphore        wf_os_api_sema_t;
 typedef struct timer_list       wf_os_api_timer_t;
-typedef struct file             wf_file;
+typedef struct wf_os_file       wf_file;
 
 #endif

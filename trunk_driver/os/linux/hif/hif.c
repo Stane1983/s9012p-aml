@@ -47,7 +47,7 @@
 #endif
 #include "rx_linux.h"
 
-static char *wf_cfg = "/lib/firmware/smartchip/wifi.cfg";
+static char *wf_cfg = "smartchip/wifi.cfg";
 
 #define RX_CMD_PARAM_LENGTH       8
 #define TX_CMD_PARAM_LENGTH       12
@@ -63,9 +63,9 @@ static hif_mngent_st *gl_hif = NULL;
 static wf_bool gl_mode_removed = wf_true;
 
 #ifdef CONFIG_RICHV200
-static char *fw = "/usr/lib/firmware/ram-fw-9188-new-r1751-enc.bin";
+static char *fw = "ram-fw-9188-new-r1751-enc.bin";
 #else
-static char *fw = "/lib/firmware/smartchip/ram-fw-908x-old-r1549.bin";
+static char *fw = "smartchip/ram-fw-908x-old-r1549.bin";
 #endif
 module_param(fw, charp, 0644);
 
