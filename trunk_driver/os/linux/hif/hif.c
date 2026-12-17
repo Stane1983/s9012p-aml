@@ -62,38 +62,21 @@ static char *wf_cfg = "/lib/firmware/smartchip/wifi.cfg";
 static hif_mngent_st *gl_hif = NULL;
 static wf_bool gl_mode_removed = wf_true;
 
-#ifdef CONFIG_OS_ANDROID
-#ifdef CONFIG_RICHV200
-static char *fw = "/vendor/firmware/ram-fw-9188-new-r1751-enc.bin";
-#else
-static char *fw = "/vendor/firmware/ram-fw-908x-old-r1549.bin";
-#endif
-#else
 #ifdef CONFIG_RICHV200
 static char *fw = "/usr/lib/firmware/ram-fw-9188-new-r1751-enc.bin";
 #else
 static char *fw = "/lib/firmware/smartchip/ram-fw-908x-old-r1549.bin";
 #endif
-#endif
 module_param(fw, charp, 0644);
 
-#ifdef CONFIG_OS_ANDROID
-char *ifname = "wlan0";
-#else
 #ifdef CONFIG_RICHV200
 char *ifname = "wlan0";
 #else
 char *ifname = "wlan0";
 #endif
-#endif
 module_param(ifname, charp, 0644);
 
-#ifdef CONFIG_OS_ANDROID
-//char *if2name = "p2p0";
-char *if2name ="p2p-dev-wlan0";
-#else
 char *if2name = "";
-#endif
 module_param(if2name, charp, 0644);
 
 

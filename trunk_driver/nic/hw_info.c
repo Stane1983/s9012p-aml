@@ -427,60 +427,6 @@ struct country_chplan
     CHPLAN_MAP("ZM", 0x26),
     CHPLAN_MAP("ZW", 0x26),
 };
-#ifdef CONFIG_OS_ANDROID
-static char char_to_up (char c)
-{
-    if (c >= 'a' && c <= 'z')
-    {
-        c = 'A' + c - 'a';
-    }
-
-    return c;
-}
-
-wf_inline static
-struct country_chplan *search_chplan_map (const char *pcountry_code)
-{
-    int i;
-    char alpha2[2];
-
-    alpha2[0] = char_to_up(pcountry_code[0]);
-    alpha2[1] = char_to_up(pcountry_code[1]);
-    for (i = 0; i < WF_ARRAY_SIZE(chplan_map); i++)
-    {
-        if (!strncmp(alpha2, chplan_map[i].alpha2, WF_ARRAY_SIZE(alpha2)))
-        {
-            return (struct country_chplan *)&chplan_map[i];
-        }
-    }
-
-    return NULL;
-}
-
-int country_code_to_ch_plan (char *pcountry_code, wf_u8 *pch_plan)
-{
-    struct country_chplan *pent;
-
-    if (pcountry_code == NULL)
-    {
-        return -1;
-    }
-
-    if (pcountry_code[0] == 0xFF && pcountry_code[1] == 0xFF)
-    {
-        return -2;
-    }
-
-    pent = search_chplan_map(pcountry_code);
-    if (pent == NULL)
-    {
-        return -3;
-    }
-    *pch_plan = pent->chplan;
-
-    return 0;
-}
-#endif
 
 
 static wf_bool is_channel_plan_empty (wf_u8 id)

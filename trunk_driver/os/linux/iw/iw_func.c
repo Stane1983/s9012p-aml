@@ -515,14 +515,10 @@ static char *translate_scan_info(nic_info_st *pnic_info,
     piwe->cmd = IWEVQUAL;
     piwe->u.qual.updated =
         IW_QUAL_QUAL_UPDATED | IW_QUAL_LEVEL_UPDATED | IW_QUAL_NOISE_INVALID;
-#ifdef CONFIG_OS_ANDROID
-    piwe->u.qual.level = translate_percentage_to_dbm(pscan_que_node->signal_strength);
-#else
 #ifdef CONFIG_SIGNAL_SCALE_MAPPING
     piwe->u.qual.level = pscan_que_node->signal_strength;
 #else
     piwe->u.qual.level = pscan_que_node->signal_strength_scale;
-#endif
 #endif
     piwe->u.qual.level = pscan_que_node->signal_strength_scale;
     piwe->u.qual.qual = pscan_que_node->signal_qual; /*  signal quality */

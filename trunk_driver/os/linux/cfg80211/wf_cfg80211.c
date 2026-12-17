@@ -23,9 +23,6 @@
 #include "common.h"
 #include "hif.h"
 #include "wf_cfg80211.h"
-#ifdef CONFIG_OS_ANDROID
-#include "android/android_priv_cmd.h"
-#endif
 
 /*
  * Some vendor kernels, e.g. the Android GKI 5.15 kernels used on Amlogic
@@ -4220,9 +4217,6 @@ int wf_cfg80211_alloc (nic_info_st *pnic_info)
         CFG80211_WARN("wiphy config fail !!");
         return -2;
     }
-#ifdef CONFIG_OS_ANDROID
-    pnic_info->setband = WIFI_FREQUENCY_BAND_AUTO;
-#endif
     set_wiphy_dev(pwiphy, pnic_info->dev);
     set_wiphy_pirv(pwiphy, pnic_info);
     pnic_info->pwiphy = pwiphy;

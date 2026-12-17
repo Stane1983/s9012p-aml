@@ -27,9 +27,6 @@
 #include <linux/nl80211.h>
 #include <net/cfg80211.h>
 #endif
-#ifdef CONFIG_OS_ANDROID
-extern int wf_android_priv_cmd_ioctl(struct net_device *net, struct ifreq *ifr, int cmd);
-#endif
 
 
 #ifndef IEEE80211_BAND_2GHZ
@@ -736,10 +733,6 @@ static int ndev_ioctl(struct net_device *dev, struct ifreq *req, int cmd)
             break;
 
         case (SIOCDEVPRIVATE + 1):     /* Android ioctl */
-#ifdef CONFIG_OS_ANDROID
-            NDEV_DBG("ndev_ioctl SIOCDEVPRIVATE");
-            ret = wf_android_priv_cmd_ioctl(dev, req, cmd);
-#endif
             break;
 
         default:
@@ -955,14 +948,6 @@ int ndev_register (nic_info_st *pnic_info)
     }
 #endif
 
-#ifdef CONFIG_ANDROID_HIF
-    if (1 == pnic_info->hif_node_id)
-    {
-        sprintf(dev_name, if2name[0] ? if2name : "p2p0");
-        NDEV_DBG("dev_name:%s", dev_name);
-    }
-    else
-#endif
         if (pnic_info->nic_type == NIC_USB)
         {
             if (pnic_info->virNic)

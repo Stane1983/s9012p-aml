@@ -12,8 +12,6 @@
 ## o CT                            = display driver compile time(y)
 ## o CONFIG_DRIVER_VER             = null(use svn version), else this is version
 ## o CONFIG_OS_LINUX               = Linux OS define (y)
-## o CONFIG_OS_ANDROID             = Android OS define (n)
-## o CONFIG_OS_RTOS                = RTOS OS define (n)
 ## o CONFIG_DBG_LEVEL              = 0x0F    One bit represents one debug level
 ## o CONFIG_DBG_COLOR              = Debug info display font color(y)
 ## o CONFIG_DBG_MEM                = Memory allocation and free debug flag (y)
@@ -38,8 +36,6 @@ endif
   CT                       ?= n
   CONFIG_DRIVER_VER         = 0x0DDF
   CONFIG_OS_LINUX           = y
-  CONFIG_OS_ANDROID         = n
-  CONFIG_OS_RTOS            = n
   CONFIG_DBG_LEVEL          = 0x0F
   CONFIG_DBG_COLOR          = n
   CONFIG_DBG_MEM            = y
@@ -185,11 +181,6 @@ ifeq ($(CONFIG_POWER_SAVING), y)
 EXTRA_CFLAGS += -DCONFIG_LPS
 endif
 
-ifeq ($(CONFIG_OS_ANDROID), y)
-EXTRA_CFLAGS += -DCONFIG_OS_ANDROID
-EXTRA_CFLAGS += -DCONFIG_ANDROID_HIF
-endif
-
 ifeq ($(CONFIG_ARS_SUPPORT), firmware)
 EXTRA_CFLAGS += -DCONFIG_ARS_FIRMWARE_SUPPORT
 else ifeq ($(CONFIG_ARS_SUPPORT), driver)
@@ -295,10 +286,6 @@ $(MODULE_NAME)-y += nic/utility/wf_que.o
 $(MODULE_NAME)-y += nic/utility/wf_msg.o
 $(MODULE_NAME)-y += nic/utility/wf_timer.o
 
-ifeq ($(CONFIG_OS_ANDROID), y)
-$(MODULE_NAME)-y += os/android/android_priv_cmd.o
-endif
-
 ifeq ($(CONFIG_WIFI_MODE), adhoc)
 $(MODULE_NAME)-y += nic/adhoc.o
 endif
@@ -374,25 +361,10 @@ modules:
 strip:
 	$(CROSS_COMPILE)strip $(MODULE_NAME).ko --strip-unneeded
 
-install:
-	install -p -m 644 $(MODULE_NAME).ko  $(MODDESTDIR)
-	/sbin/depmod -a ${KVER}
-
 modules_install:
-	@$(MAKE) INSTALL_MOD_STRIP=1 M=$(WDRV_DIR) -C $(KSRC) modules_install
-	mkdir -p ${OUT_DIR}/../vendor_lib/modules
-	cd ${OUT_DIR}/$(WDRV_DIR)/; find -name $(MODULE_NAME).ko -exec cp {} ${OUT_DIR}/../vendor_lib/modules/$(MODULE_NAME).ko \;
+	$(MAKE) ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE) -C $(KSRC) M=$(WDRV_DIR) INSTALL_MOD_STRIP=1 modules_install
 
-uninstall:
-	rm -f $(MODDESTDIR)/$(MODULE_NAME).ko
-	/sbin/depmod -a ${KVER}
-
-config_r:
-	@echo "make config"
-	/bin/bash script/Configure script/config.in
-
-
-.PHONY: modules clean
+.PHONY: all modules strip modules_install clean
 
 clean:
 	$(MAKE) ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE) -C $(KSRC) M=$(WDRV_DIR)  clean
