@@ -27,7 +27,12 @@
 ## o CONFIG_CHIP                   = s9083,s9188,richv300
 ## o CONFIG_ARS_SUPPORT            = Adaptive rate system:driver,firmware,close
 ################################################################################
+ifneq ($(KERNELRELEASE),)
+  # invoked by kbuild (make -C <ksrc> M=<dir>): $(src) is the module directory
+  WDRV_DIR := $(src)
+else
   export WDRV_DIR ?= $(shell pwd)
+endif
   SUBDIR = mak
   PLATDIR = platform
   CT                       ?= n
@@ -53,8 +58,8 @@
 PWD  := $(shell pwd)
 KSRC ?= /lib/modules/$(shell uname -r)/build
 #KSRC = /usr/src/linux-headers-5.4.124-0504124-generic/
-SUBARCH := $(shell uname -m | sed -e s/i.86/i386/)
-ARCH := $(SUBARCH)
+SUBARCH := $(shell uname -m | sed -e s/i.86/i386/ -e s/aarch64/arm64/)
+ARCH ?= $(SUBARCH)
 #ARCH := arm64
 
 EXTRA_CFLAGS += -DCONFIG_LITTLE_ENDIAN
@@ -346,6 +351,7 @@ else
 EXTRA_CFLAGS += -DMCU_CMD_TXD
 endif
 
+CONFIG_SCI9083H ?= m
 obj-$(CONFIG_SCI9083H) := $(MODULE_NAME).o
 
 else
