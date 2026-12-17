@@ -3123,14 +3123,14 @@ static void mgmt_frame_register(struct wiphy *wiphy,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 6, 0))
     struct net_device *ndev = wdev->netdev;
 #endif
-    nic_info_st *pnic_info;
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 8, 0))
     wf_u16 frame_type = WF_BIT(upd->global_stypes << 4);
     bool reg = false;
-#endif
-
+#else
+    nic_info_st *pnic_info;
     wf_widev_priv_t *pwdev;
     ndev_priv_st *pndev_priv;
+#endif
 
     CFG80211_DBG("frame_type:0x%x, reg:%d", frame_type, reg);
     if (ndev == NULL)

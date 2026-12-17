@@ -2453,12 +2453,9 @@ int wf_iw_setEncExt(struct net_device *ndev,
             alg_name = "CCMP";
             break;
         default:
-            if (param)
-            {
-                LOG_E("[%s]: Invalid alg name.", __func__);
-                res = -EPERM;
-                goto exit;
-            }
+            LOG_E("[%s]: Invalid alg name.", __func__);
+            res = -EPERM;
+            goto exit;
     }
 
     strncpy((char *)param->u.crypt.alg, alg_name, IEEE_CRYPT_ALG_NAME_LEN);
