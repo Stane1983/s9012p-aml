@@ -19,7 +19,10 @@
 #include "common.h"
 #include "hif.h"
 
+/* PDE_DATA() was renamed to pde_data() in 5.17 */
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 17, 0))
 #define PDE_DATA pde_data
+#endif
 
 char WF_PROC_NAME[20]= { 's','c','i','c','s'};
 char demo_var[20] = {'s','s'};
