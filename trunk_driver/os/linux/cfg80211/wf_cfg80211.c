@@ -525,7 +525,7 @@ static int cfg80211_ap_set_encryption (nic_info_st *pnic_info,
     param->u.crypt.alg[IEEE_CRYPT_ALG_NAME_LEN - 1] = '\0';
 
     if (param_len <
-        WF_FIELD_SIZEOF(ieee_param, u.crypt.key) + param->u.crypt.key_len)
+        WF_OFFSETOF(ieee_param, u.crypt.key) + param->u.crypt.key_len)
     {
         CFG80211_WARN("param_len invalid !!!!!!!");
         res = -EINVAL;

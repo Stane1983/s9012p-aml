@@ -742,7 +742,7 @@ typedef struct
 {
     wf_u8 element_id;
     wf_u8 len;
-    wf_u8 data[0];
+    wf_u8 data[];
 } wf_80211_mgmt_ie_t;
 
 /* U-APSD queue for WMM IEs sent by AP */
@@ -1186,7 +1186,7 @@ typedef struct
         {
             wf_u32 len;
             wf_u8 reserved[32];
-            wf_u8 data[0];
+            wf_u8 data[];
         } wpa_ie;
         struct
         {
@@ -1201,13 +1201,13 @@ typedef struct
             wf_u8 idx;
             wf_u8 seq[8]; /* sequence counter (set: RX, get: TX) */
             wf_u16 key_len;
-            wf_u8 key[0];
+            wf_u8 key[];
         } crypt;
 #ifdef CFG_ENABLE_AP_MODE
         struct
         {
             wf_u8 reserved[2]; /* for set max_num_sta */
-            wf_u8 buf[0];
+            wf_u8 buf[];
         } bcn_ie;
 #endif
     } u;
@@ -1418,7 +1418,7 @@ typedef struct
             wf_80211_mgmt_capab_t capab;
             /* followed by some of SSID, Supported rates,
              * FH Params, DS Params, CF Params, IBSS Params, TIM */
-            wf_u8 variable[0];
+            wf_u8 variable[];
         } wf_packed beacon, probe_resp;
         /* probe */
         struct
@@ -1433,7 +1433,7 @@ typedef struct
             wf_u16 auth_transaction;
             wf_u16 status_code;
             /* possibly followed Challenge text */
-            wf_u8 variable[0];
+            wf_u8 variable[];
         } wf_packed auth;
         struct auth_seq3_ie
         {
@@ -1459,7 +1459,7 @@ typedef struct
             wf_u16 capab_info;
             wf_u16 listen_interval;
             /* followed by SSID and Supported rates */
-            wf_u8 variable[0];
+            wf_u8 variable[];
         } wf_packed assoc_req;
         struct
         {
@@ -1467,7 +1467,7 @@ typedef struct
             wf_u16 status_code;
             wf_u16 aid;
             /* followed by Supported rates */
-            wf_u8 variable[0];
+            wf_u8 variable[];
         } wf_packed assoc_resp;
         struct
         {
@@ -1475,7 +1475,7 @@ typedef struct
             wf_u16 listen_interval;
             wf_80211_addr_t current_ap;
             /* followed by SSID and Supported rates */
-            wf_u8 variable[0];
+            wf_u8 variable[];
         } wf_packed reassoc_req;
         struct
         {
@@ -1483,13 +1483,13 @@ typedef struct
             wf_u16 status_code;
             wf_u16 aid;
             /* followed by Supported rates */
-            wf_u8 variable[0];
+            wf_u8 variable[];
         } wf_packed reassoc_resp;
         struct action_ie
         {
             wf_u8 action_category;
             wf_u8 action_field;
-            wf_u8 variable[0];
+            wf_u8 variable[];
         } wf_packed action;
         wf_u8 null_func[1];
     };
@@ -1506,7 +1506,7 @@ typedef struct
     wf_80211_addr_t addr2;
     wf_80211_bssid_t addr3;
     wf_80211_seq_ctrl_t seq_ctrl;
-    wf_u8 body[0];
+    wf_u8 body[];
 } wf_packed wf_80211_data_t;
 
 
@@ -1628,7 +1628,7 @@ typedef struct
     wf_u8 len; /* Length: 24 */
     wf_u8 oui[3]; /* 50:6F:9A */
     wf_u8 oui_type; /* Identifying the type or version of P2P IE. Setting to 0x09 indicates Wi-Fi Alliance P2P v1.0. */
-    wf_u8 p2p_attrs[0];/*One of more P2P attributes appear in the P2P IE.*/
+    wf_u8 p2p_attrs[];/*One of more P2P attributes appear in the P2P IE.*/
 } wf_packed wf_80211_p2p_param_ie_t;
 
 /* mcs element */

@@ -59,7 +59,7 @@ typedef struct
     wf_u32 alloc_value_size;
     wf_msg_tag_t tag;
     wf_u32 len;
-    wf_u8 value[0];
+    wf_u8 value[];
 } wf_msg_t;
 
 /* function */
