@@ -16,6 +16,8 @@
  */
 #undef WF_DEBUG_LEVEL
 #define WF_DEBUG_LEVEL (~WF_DEBUG_DEBUG)
+#include <linux/ctype.h>
+
 #include "common.h"
 #include "hif.h"
 #include "iw_priv_func.h"

@@ -102,7 +102,7 @@ wf_bool hm_get_mod_removed(void)
     return gl_mode_removed;
 }
 
-wf_list_t *hm_get_list_head()
+wf_list_t *hm_get_list_head(void)
 {
     if (NULL != gl_hif)
     {
